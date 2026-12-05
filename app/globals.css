@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #07080c;
+  --foreground: #f4f4f5;
 }
 
 @theme inline {
@@ -12,15 +12,114 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Authentic Pioneer-style DJ Channel & Pitch Fader */
+.dj-fader-vertical {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  outline: none;
+}
+
+.dj-fader-vertical::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: transparent;
+}
+
+.dj-fader-vertical::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 26px;
+  margin-top: -11px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #1a1e29 0%, #3d4354 38%, #f8fafc 49%, #f8fafc 51%, #3d4354 62%, #1a1e29 100%);
+  border: 1px solid #525866;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  cursor: ns-resize;
+}
+
+.dj-fader-vertical::-moz-range-track {
+  height: 4px;
+  background: transparent;
+  border: none;
+}
+
+.dj-fader-vertical::-moz-range-thumb {
+  width: 14px;
+  height: 26px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #1a1e29 0%, #3d4354 38%, #f8fafc 49%, #f8fafc 51%, #3d4354 62%, #1a1e29 100%);
+  border: 1px solid #525866;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  cursor: ns-resize;
+}
+
+/* Authentic DJ Crossfader Cap */
+.dj-crossfader {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  outline: none;
+}
+
+.dj-crossfader::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: transparent;
+}
+
+.dj-crossfader::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 28px;
+  margin-top: -11px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #181c26 0%, #3a4052 38%, #ffffff 48%, #ffffff 52%, #3a4052 62%, #181c26 100%);
+  border: 1px solid #64748b;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 229, 255, 0.25);
+  cursor: ew-resize;
+}
+
+.dj-crossfader::-moz-range-track {
+  height: 6px;
+  background: transparent;
+  border: none;
+}
+
+.dj-crossfader::-moz-range-thumb {
+  width: 24px;
+  height: 28px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #181c26 0%, #3a4052 38%, #ffffff 48%, #ffffff 52%, #3a4052 62%, #181c26 100%);
+  border: 1px solid #64748b;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.9);
+  cursor: ew-resize;
+}
+
+/* Sleek Dark Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0c12;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #272c3a;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3f475e;
 }
