@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import type { HotCue, WaveformData } from "@/lib/audio/types";
 
 interface WaveformDisplayProps {
@@ -30,9 +30,21 @@ export function WaveformDisplay({
   loopEnd,
   onSeek,
 }: WaveformDisplayProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const zoomCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const overviewCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const draggingOverviewRef = useRef(false);
+  const [resizeTick, setResizeTick] = useState(0);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      setResizeTick((t) => t + 1);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Draw zoomed scrolling RGB beatgrid waveform
   useEffect(() => {
@@ -203,7 +215,7 @@ export function WaveformDisplay({
     ctx.fill();
 
     ctx.restore();
-  }, [waveform, currentTime, duration, bpm, cuePoint, hotCues, loopActive, loopStart, loopEnd]);
+  }, [waveform, currentTime, duration, bpm, cuePoint, hotCues, loopActive, loopStart, loopEnd, resizeTick]);
 
   // Draw full-track overview waveform
   useEffect(() => {
@@ -228,6 +240,20 @@ export function WaveformDisplay({
     ctx.fillStyle = "#0b0d14";
     ctx.fillRect(0, 0, w, h);
 
+    // Subtle 25% / 50% / 75% volume level reference lines
+    ctx.strokeStyle = "rgba(255,255,255,0.06)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.25);
+    ctx.lineTo(w, h * 0.25);
+    ctx.moveTo(0, h * 0.5);
+    ctx.lineTo(w, h * 0.5);
+    ctx.moveTo(0, h * 0.75);
+    ctx.lineTo(w, h * 0.75);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
     if (!waveform || duration <= 0) {
       ctx.restore();
       return;
@@ -239,9 +265,16 @@ export function WaveformDisplay({
     for (let x = 0; x < w; x++) {
       const binIdx = Math.min(bins - 1, Math.floor((x / w) * bins));
       const peak = waveform.peaks[binIdx];
-      const barH = Math.max(1, peak * (h * 0.85));
-      ctx.fillStyle = x <= progressX ? accentColor : "rgba(148, 163, 184, 0.36)";
+      const barH = Math.max(2, peak * (h * 0.92));
+      const isPlayed = x <= progressX;
+      ctx.fillStyle = isPlayed ? accentColor : "rgba(148, 163, 184, 0.48)";
       ctx.fillRect(x, h - barH, 1, barH);
+
+      // Crisp crest highlight to make volume peaks stand out clearly
+      ctx.fillStyle = isPlayed
+        ? "rgba(255, 255, 255, 0.45)"
+        : "rgba(226, 232, 240, 0.45)";
+      ctx.fillRect(x, h - barH, 1, 2);
     }
 
     // Loop highlight on overview
@@ -257,20 +290,28 @@ export function WaveformDisplay({
       if (hc.time === null) continue;
       const hx = (hc.time / duration) * w;
       ctx.fillStyle = hc.color;
-      ctx.fillRect(hx - 1, 0, 2.5, 6);
+      ctx.fillRect(hx - 1.5, 0, 3, 10);
+      ctx.fillStyle = `${hc.color}66`;
+      ctx.fillRect(hx - 0.5, 10, 1, h - 10);
     }
 
-    // Cue point triangle
+    // Cue point marker
     const cueX = (cuePoint / duration) * w;
     ctx.fillStyle = "#facc15";
-    ctx.fillRect(cueX - 1, h - 5, 2, 5);
+    ctx.fillRect(cueX - 1.5, h - 10, 3, 10);
 
-    // Current position bar
+    // Current position bar + top triangle
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(progressX - 1, 0, 2, h);
+    ctx.fillRect(progressX - 1.25, 0, 2.5, h);
+    ctx.beginPath();
+    ctx.moveTo(progressX - 5, 0);
+    ctx.lineTo(progressX + 5, 0);
+    ctx.lineTo(progressX, 6);
+    ctx.closePath();
+    ctx.fill();
 
     ctx.restore();
-  }, [waveform, currentTime, duration, accentColor, cuePoint, hotCues, loopActive, loopStart, loopEnd]);
+  }, [waveform, currentTime, duration, accentColor, cuePoint, hotCues, loopActive, loopStart, loopEnd, resizeTick]);
 
   const seekFromClientX = (clientX: number) => {
     const canvas = overviewCanvasRef.current;
@@ -281,7 +322,7 @@ export function WaveformDisplay({
   };
 
   return (
-    <div className="flex flex-col gap-1 w-full select-none">
+    <div ref={containerRef} className="flex flex-col gap-1.5 w-full select-none">
       {/* Zoomed Beatgrid Waveform */}
       <div className="relative w-full h-[68px] rounded-md overflow-hidden border border-zinc-800/90 shadow-inner bg-[#08090d]">
         <canvas ref={zoomCanvasRef} className="w-full h-full block" />
@@ -289,7 +330,7 @@ export function WaveformDisplay({
 
       {/* Overview Seekbar Waveform */}
       <div
-        className="relative w-full h-[24px] rounded overflow-hidden border border-zinc-800/90 cursor-pointer touch-none bg-[#0b0d14]"
+        className="relative w-full h-[112px] rounded-md overflow-hidden border border-zinc-800/90 cursor-pointer touch-none bg-[#0b0d14]"
         onPointerDown={(e) => {
           draggingOverviewRef.current = true;
           (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
